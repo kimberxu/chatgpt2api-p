@@ -38,10 +38,17 @@ jobs:
       - name: Publish go-latest release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: go-latest
-          name: Go binary latest
+          tag_name: go-${{ github.sha }}
+          name: Go binary ${{ github.sha }}
           prerelease: true
           files: chatgpt2api-linux-amd64.gz
           body: |
             Automated Go v2 binary build for Pterodactyl bootstrap.
             Commit: ${{ github.sha }}
+
+      - name: Move go-latest tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -fa go-latest -m "Latest Go binary" "$GITHUB_SHA"
+          git push origin refs/tags/go-latest --force
